@@ -1,9 +1,12 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Expense &amp; Budget Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -13,7 +16,7 @@
       <h1>Expense &amp; Budget Visualizer</h1>
       <div class="balance-display" aria-live="polite" aria-label="Total balance">
         <span class="balance-label">Total Balance</span>
-        <span id="balance-amount" class="balance-amount">0.00</span>
+        <span id="balance-amount" class="balance-amount">Rp0</span>
       </div>
     </header>
 
@@ -76,15 +79,15 @@
         <dl class="summary-grid">
           <div class="summary-item">
             <dt>Income</dt>
-            <dd id="summary-income">0.00</dd>
+            <dd id="summary-income">Rp0</dd>
           </div>
           <div class="summary-item">
             <dt>Expenses</dt>
-            <dd id="summary-expenses">0.00</dd>
+            <dd id="summary-expenses">Rp0</dd>
           </div>
           <div class="summary-item">
             <dt>Balance</dt>
-            <dd id="summary-balance">0.00</dd>
+            <dd id="summary-balance">Rp0</dd>
           </div>
         </dl>
         <p id="over-limit-notice" class="over-limit-notice" role="status" aria-live="polite" hidden>You are over your monthly spending limit.</p>

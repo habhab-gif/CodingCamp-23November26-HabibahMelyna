@@ -238,7 +238,7 @@ Implement a fully client-side, mobile-first Expense & Budget Visualizer using HT
     - Verify color contrast for `.negative` and `.over-limit` states meets WCAG AA
     - _Requirements: 9.3, 10.1_
 
-- [-] 11. Final checkpoint — Ensure all tests pass
+- [x] 11. Final checkpoint — Ensure all tests pass
   - Ensure all tests pass. Ask the user if any questions arise.
 
 ## Notes

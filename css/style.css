@@ -123,8 +123,8 @@ a {
   --color-delete-hover:   #c53030;   /* delete button hover                */
 
   /* --- Typography --- */
-  --font-family:          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-                          Helvetica, Arial, sans-serif, "Apple Color Emoji";
+  --font-family:          "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                          Helvetica, Arial, sans-serif;
   --font-size-xs:         0.75rem;   /* 12 px */
   --font-size-sm:         0.875rem;  /* 14 px */
   --font-size-base:       1rem;      /* 16 px */
@@ -271,7 +271,7 @@ main .panel + .panel {
 
 /* App header — center title and balance for prominence (Task 9.3) */
 .app-header {
-  background:    var(--color-primary);
+  background:    #1e2a4a;
   color:         #ffffff;
   padding-block: var(--space-6);
   margin-block-end: var(--space-6);

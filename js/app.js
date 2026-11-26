@@ -238,7 +238,7 @@ function isOverLimit(monthlyExpenses, monthlyLimit) {
 }
 
 // [CHART]
-// Canvas-based donut chart renderer.  Pure drawing logic — no DOM queries
+// Canvas-based pie chart renderer.  Pure drawing logic — no DOM queries
 // beyond the canvas element passed in by the caller.
 
 // Fixed palette of 10 accessible, distinguishable colors assigned to
@@ -250,7 +250,7 @@ const CHART_COLORS = [
 ];
 
 const Chart = {
-  // Draws a donut chart onto canvasEl from an array of segments.
+  // Draws a pie chart onto canvasEl from an array of segments.
   //
   // segments: Array<{ label: string, value: number, color?: string }>
   //   - If a segment omits color, CHART_COLORS[index % 10] is used automatically.
@@ -298,9 +298,8 @@ const Chart = {
       return;
     }
 
-    // --- Donut geometry ---
+    // --- Pie geometry ---
     const outerRadius = Math.min(cx, cy) * 0.9;
-    const innerRadius = outerRadius * 0.5;   // hollow centre = donut
 
     let startAngle = -Math.PI / 2;           // start at 12 o'clock
 
@@ -309,11 +308,10 @@ const Chart = {
       const endAngle = startAngle + sweep;
 
       ctx.beginPath();
-      // Outer arc (clockwise).
+      // Move to the centre, then sweep the outer arc (clockwise).
+      ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, outerRadius, startAngle, endAngle);
-      // Inner arc (counter-clockwise) closes the donut slice.
-      ctx.arc(cx, cy, innerRadius, endAngle, startAngle, true);
-      ctx.closePath();
+      ctx.closePath();  // closes the pie slice back to the centre
 
       ctx.fillStyle = seg.color;
       ctx.fill();
@@ -328,13 +326,21 @@ const Chart = {
 // the relevant DOM subtree; none of them read from localStorage directly.
 // They depend on the [COMPUTED] and [CHART] helpers above.
 
+// Formats a numeric amount for display in Indonesian Rupiah.
+// Whole numbers show no decimals (e.g. "Rp15.000"); fractional amounts
+// show up to 2 decimal places (e.g. "Rp15.000,50").
+function formatAmount(n) {
+  return 'Rp' + Number(n).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+
 const Render = {
   // Updates #balance-amount text and toggles the .negative CSS class
   // (Requirements 1.1, 1.3).
   balance(balance) {
     const el = document.getElementById('balance-amount');
     if (!el) return;
-    el.textContent = balance.toFixed(2);
+    el.textContent = formatAmount(balance);
     if (balance < 0) {
       el.classList.add('negative');
     } else {
@@ -370,7 +376,7 @@ const Render = {
       // Amount
       const amountSpan = document.createElement('span');
       amountSpan.className = 'tx-amount';
-      amountSpan.textContent = tx.amount.toFixed(2);
+      amountSpan.textContent = formatAmount(tx.amount);
 
       // Date
       const dateSpan = document.createElement('span');
@@ -499,9 +505,9 @@ const Render = {
     const balanceEl = document.getElementById('summary-balance');
     const notice = document.getElementById('over-limit-notice');
 
-    if (incomeEl) incomeEl.textContent = income.toFixed(2);
-    if (expensesEl) expensesEl.textContent = expenses.toFixed(2);
-    if (balanceEl) balanceEl.textContent = balance.toFixed(2);
+    if (incomeEl) incomeEl.textContent = formatAmount(income);
+    if (expensesEl) expensesEl.textContent = formatAmount(expenses);
+    if (balanceEl) balanceEl.textContent = formatAmount(balance);
 
     const over = isOverLimit(expenses, monthlyLimit);
     if (expensesEl) {
@@ -516,7 +522,7 @@ const Render = {
     }
   },
 
-  // Renders the donut chart and legend for the given month key.
+  // Renders the pie chart and legend for the given month key.
   // Aggregates expenses via computeCategoryTotals, builds segments with colors
   // from CHART_COLORS, then delegates drawing to Chart.render.
   // Shows/hides the empty-state element depending on whether expense data
@@ -565,7 +571,7 @@ const Render = {
       idx++;
     }
 
-    // Draw the donut chart.
+    // Draw the pie chart.
     Chart.render(canvasEl, segments);
 
     // --- Legend (Requirement 4.3) ---
@@ -714,7 +720,7 @@ function updateCurrentLimitDisplay(limit) {
   const el = document.getElementById('current-limit-display');
   if (!el) return;
   el.textContent = limit !== null && limit !== undefined
-    ? Number(limit).toFixed(2)
+    ? formatAmount(Number(limit))
     : 'Not set';
 }
 
