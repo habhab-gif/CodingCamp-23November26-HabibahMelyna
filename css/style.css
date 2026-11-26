@@ -1,0 +1,1049 @@
+/* ============================================================
+   Expense & Budget Visualizer — Stylesheet
+   Task 9.1: CSS reset, custom properties, base typography,
+             and mobile-first single-column layout (≥ 320 px).
+   Task 9.2 (responsive breakpoints) is in a separate section
+   appended later.
+   ============================================================ */
+
+
+/* ============================================================
+   1. CSS RESET / NORMALIZE
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  /* Prevent font scaling in landscape while allowing user zoom */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* Remove default list bullets/numbers for semantic lists used as UI */
+ul,
+ol {
+  list-style: none;
+}
+
+/* Reset button defaults */
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+
+/* Reset input / select defaults */
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+/* Remove number-input spin buttons */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Responsive images / media */
+img,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* Remove default fieldset border */
+fieldset {
+  border: none;
+}
+
+/* Remove default anchor underline; color handled per-context */
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* ============================================================
+   2. CSS CUSTOM PROPERTIES (design tokens)
+   ============================================================ */
+
+:root {
+  /* --- Brand / Primary palette --- */
+  --color-primary:        #4f7cf8;   /* buttons, links, active states     */
+  --color-primary-dark:   #3a63d4;   /* hover / pressed primary            */
+  --color-primary-light:  #e8eeff;   /* subtle tint for selected rows      */
+
+  /* --- Semantic status colors --- */
+  --color-negative:       #e53e3e;   /* negative balance (.negative)       */
+  --color-negative-bg:    #fff5f5;   /* background tint for negative state */
+  --color-over-limit:     #e53e3e;   /* over-limit expense highlight       */
+  --color-over-limit-bg:  #fff5f5;   /* background tint for over-limit     */
+  --color-income:         #38a169;   /* income amounts                     */
+  --color-expense:        #e53e3e;   /* expense amounts                    */
+  --color-warning-text:   #c05621;   /* over-limit notice / warning text   */
+  --color-warning-bg:     #fffaf0;   /* over-limit notice background       */
+
+  /* --- Neutral palette --- */
+  --color-bg:             #f7f8fa;   /* page background                    */
+  --color-surface:        #ffffff;   /* card / panel background            */
+  --color-border:         #e2e8f0;   /* input / card borders               */
+  --color-border-focus:   #4f7cf8;   /* input focus ring color             */
+  --color-text:           #1a202c;   /* primary body text                  */
+  --color-text-secondary: #718096;   /* labels, helper text                */
+  --color-placeholder:    #a0aec0;   /* input placeholder text             */
+  --color-disabled:       #cbd5e0;   /* disabled elements                  */
+  --color-error:          #e53e3e;   /* validation error messages          */
+  --color-error-bg:       #fff5f5;   /* error message background           */
+  --color-delete:         #e53e3e;   /* delete / destructive buttons       */
+  --color-delete-hover:   #c53030;   /* delete button hover                */
+
+  /* --- Typography --- */
+  --font-family:          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                          Helvetica, Arial, sans-serif, "Apple Color Emoji";
+  --font-size-xs:         0.75rem;   /* 12 px */
+  --font-size-sm:         0.875rem;  /* 14 px */
+  --font-size-base:       1rem;      /* 16 px */
+  --font-size-md:         1.125rem;  /* 18 px */
+  --font-size-lg:         1.25rem;   /* 20 px */
+  --font-size-xl:         1.5rem;    /* 24 px */
+  --font-size-2xl:        2rem;      /* 32 px */
+  --font-weight-normal:   400;
+  --font-weight-medium:   500;
+  --font-weight-semibold: 600;
+  --font-weight-bold:     700;
+  --line-height-tight:    1.25;
+  --line-height-base:     1.5;
+  --line-height-relaxed:  1.75;
+
+  /* --- Spacing scale (multiples of 4 px) --- */
+  --space-1:  0.25rem;   /*  4 px */
+  --space-2:  0.5rem;    /*  8 px */
+  --space-3:  0.75rem;   /* 12 px */
+  --space-4:  1rem;      /* 16 px */
+  --space-5:  1.25rem;   /* 20 px */
+  --space-6:  1.5rem;    /* 24 px */
+  --space-8:  2rem;      /* 32 px */
+  --space-10: 2.5rem;    /* 40 px */
+  --space-12: 3rem;      /* 48 px */
+
+  /* --- Radii --- */
+  --radius-sm:  0.25rem;  /*  4 px */
+  --radius-md:  0.5rem;   /*  8 px */
+  --radius-lg:  0.75rem;  /* 12 px */
+  --radius-xl:  1rem;     /* 16 px */
+  --radius-full: 9999px;  /* pill */
+
+  /* --- Shadows --- */
+  --shadow-sm:  0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md:  0 4px 6px -1px rgba(0, 0, 0, 0.07),
+                0 2px 4px -1px rgba(0, 0, 0, 0.04);
+  --shadow-lg:  0 10px 15px -3px rgba(0, 0, 0, 0.08),
+                0 4px 6px -2px rgba(0, 0, 0, 0.04);
+
+  /* --- Transitions --- */
+  --transition-fast:   150ms ease;
+  --transition-base:   200ms ease;
+  --transition-slow:   300ms ease;
+
+  /* --- Layout --- */
+  --container-max:     1200px;
+  --container-padding: var(--space-4);  /* 16 px side padding on mobile  */
+}
+
+
+/* ============================================================
+   3. BASE TYPOGRAPHY
+   ============================================================ */
+
+body {
+  font-family:    var(--font-family);
+  font-size:      var(--font-size-base);
+  font-weight:    var(--font-weight-normal);
+  line-height:    var(--line-height-base);
+  color:          var(--color-text);
+  background:     var(--color-bg);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  line-height:    var(--line-height-tight);
+  font-weight:    var(--font-weight-bold);
+  color:          var(--color-text);
+}
+
+h1 { font-size: var(--font-size-xl); }
+h2 { font-size: var(--font-size-lg); }
+h3 { font-size: var(--font-size-md); }
+
+p {
+  line-height: var(--line-height-relaxed);
+}
+
+/* dl / dt / dd used in monthly summary */
+dl { margin: 0; }
+dt {
+  font-size:   var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color:       var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+dd {
+  font-size:   var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color:       var(--color-text);
+}
+
+
+/* ============================================================
+   4. LAYOUT SHELL — mobile-first single column
+   ============================================================ */
+
+/* Outer container — centers content on wider screens */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-padding);
+  padding-block-end: var(--space-10);
+}
+
+/* Each section of the app gets the .panel treatment */
+.panel {
+  background:    var(--color-surface);
+  border:        1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding:       var(--space-6);
+  box-shadow:    var(--shadow-sm);
+}
+
+.panel + .panel {
+  margin-block-start: var(--space-5);
+}
+
+.panel h2 {
+  margin-block-end: var(--space-4);
+  font-size:        var(--font-size-md);
+  font-weight:      var(--font-weight-semibold);
+  color:            var(--color-text);
+}
+
+/* <main> stacks all panels top-to-bottom */
+main {
+  display:        flex;
+  flex-direction: column;
+  gap:            var(--space-5);
+}
+
+/* panels inside main don't need the + margin when gap is set */
+main .panel + .panel {
+  margin-block-start: 0;
+}
+
+
+/* ============================================================
+   5. APP HEADER
+   ============================================================ */
+
+/* App header — center title and balance for prominence (Task 9.3) */
+.app-header {
+  background:    var(--color-primary);
+  color:         #ffffff;
+  padding-block: var(--space-6);
+  margin-block-end: var(--space-6);
+  /* flush to viewport edges on mobile */
+  margin-inline: calc(-1 * var(--container-padding));
+  padding-inline: var(--container-padding);
+  /* subtle bottom shadow to lift header */
+  box-shadow:    var(--shadow-md);
+  text-align:    center;
+}
+
+.app-header h1 {
+  font-size:   var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color:       #ffffff;
+  line-height: var(--line-height-tight);
+}
+
+/* Balance display inside header */
+.balance-display {
+  display:        flex;
+  flex-direction: column;
+  align-items:    center;          /* centered, prominent (Task 9.3) */
+  margin-block-start: var(--space-4);
+  gap:            var(--space-1);
+}
+
+.balance-label {
+  font-size:   var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  opacity:     0.85;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Large, prominent balance number (Task 9.3) */
+.balance-amount {
+  font-size:   2.75rem;           /* ~44 px — dominant figure */
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color:       #ffffff;
+  font-variant-numeric: tabular-nums;
+  transition:  color var(--transition-base);
+}
+
+/* Negative balance — red text (requirement 1.3) */
+.balance-amount.negative {
+  color: var(--color-negative);
+}
+
+
+/* ============================================================
+   6. MONTH NAVIGATOR
+   ============================================================ */
+
+.month-navigator {
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  gap:             var(--space-3);
+  background:      var(--color-surface);
+  border:          1px solid var(--color-border);
+  border-radius:   var(--radius-lg);
+  padding:         var(--space-3) var(--space-4);
+  box-shadow:      var(--shadow-sm);
+}
+
+.month-label {
+  font-size:   var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color:       var(--color-text);
+  flex:        1;
+  text-align:  center;
+}
+
+.month-nav-btn {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  width:           2.25rem;
+  height:          2.25rem;
+  border-radius:   var(--radius-md);
+  font-size:       var(--font-size-lg);
+  font-weight:     var(--font-weight-bold);
+  color:           var(--color-primary);
+  background:      var(--color-primary-light);
+  transition:      background var(--transition-fast),
+                   color var(--transition-fast);
+}
+
+.month-nav-btn:hover:not(:disabled) {
+  background: var(--color-primary);
+  color:      #ffffff;
+}
+
+.month-nav-btn:disabled {
+  color:      var(--color-disabled);
+  background: transparent;
+  cursor:     not-allowed;
+}
+
+
+/* ============================================================
+   7. FORMS — shared styles
+   ============================================================ */
+
+/* Each label + input row */
+.form-row {
+  display:        flex;
+  flex-direction: column;
+  gap:            var(--space-1);
+  margin-block-end: var(--space-4);
+}
+
+.form-row label {
+  font-size:   var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color:       var(--color-text-secondary);
+}
+
+/* Base style for text, number, date inputs and selects */
+.form-row input[type="text"],
+.form-row input[type="number"],
+.form-row input[type="date"],
+.form-row select {
+  width:         100%;
+  padding:       var(--space-2) var(--space-3);
+  border:        1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size:     var(--font-size-base);
+  color:         var(--color-text);
+  background:    var(--color-surface);
+  transition:    border-color var(--transition-fast),
+                 box-shadow var(--transition-fast);
+  -webkit-appearance: none;
+  appearance:    none;
+}
+
+.form-row input[type="text"]::placeholder,
+.form-row input[type="number"]::placeholder {
+  color: var(--color-placeholder);
+}
+
+.form-row input:focus,
+.form-row select:focus {
+  border-color: var(--color-border-focus);
+  box-shadow:   0 0 0 3px rgba(79, 124, 248, 0.15);
+  outline:      none;
+}
+
+/* Select arrow indicator */
+.form-row select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23718096' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--space-3) center;
+  padding-right: var(--space-8);
+}
+
+/* Primary action button */
+.btn-primary {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  width:           100%;
+  padding:         var(--space-3) var(--space-6);
+  background:      var(--color-primary);
+  color:           #ffffff;
+  font-size:       var(--font-size-base);
+  font-weight:     var(--font-weight-semibold);
+  border-radius:   var(--radius-md);
+  border:          none;
+  cursor:          pointer;
+  transition:      background var(--transition-fast),
+                   box-shadow var(--transition-fast),
+                   transform  var(--transition-fast);
+  margin-block-start: var(--space-2);
+}
+
+.btn-primary:hover {
+  background:  var(--color-primary-dark);
+  box-shadow:  var(--shadow-md);
+}
+
+.btn-primary:active {
+  transform:  translateY(1px);
+  box-shadow: none;
+}
+
+.btn-primary:focus-visible {
+  outline:        2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* Inline validation error messages */
+.error-message {
+  font-size:   var(--font-size-sm);
+  color:       var(--color-error);
+  background:  var(--color-error-bg);
+  border-left: 3px solid var(--color-error);
+  padding:     var(--space-1) var(--space-2);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin-block-start: var(--space-1);
+}
+
+/* Hide error messages — shown by toggling `hidden` attribute */
+.error-message[hidden] {
+  display: none;
+}
+
+
+/* ============================================================
+   8. ADD TRANSACTION FORM  (#add-transaction)
+   ============================================================ */
+
+#add-transaction form {
+  /* form itself is just a stacking container */
+}
+
+/* Hide the category row when type is "income" (toggled via JS) */
+#tx-category-row[hidden] {
+  display: none;
+}
+
+
+/* ============================================================
+   9. SPENDING CHART  (#spending-chart)
+   ============================================================ */
+
+.chart-wrapper {
+  display:         flex;
+  justify-content: center;
+  align-items:     center;
+  margin-block:    var(--space-4);
+}
+
+#category-chart {
+  max-width:  320px;
+  max-height: 320px;
+  width:      100%;
+  height:     auto;
+  border-radius: var(--radius-md);
+}
+
+/* Chart legend (Task 9.3).
+   JS renders <li class="legend-item"> with:
+     <span class="legend-swatch"> (color square)
+     <span class="legend-label">  (category name)
+     <span class="legend-percent">(xx.xx%) */
+.chart-legend {
+  display:        flex;
+  flex-direction: column;
+  gap:            var(--space-2);
+  margin-block-start: var(--space-4);
+}
+
+.chart-legend li,
+.legend-item {
+  display:     flex;
+  align-items: center;
+  gap:         var(--space-2);
+  font-size:   var(--font-size-sm);
+  color:       var(--color-text);
+}
+
+/* Color swatch — small colored square (Task 9.3) */
+.legend-swatch,
+.legend-color {
+  display:       inline-block;
+  width:         0.875rem;
+  height:        0.875rem;
+  border-radius: var(--radius-sm);
+  flex-shrink:   0;
+}
+
+.legend-label {
+  flex: 1;
+  font-weight: var(--font-weight-medium);
+}
+
+.legend-percent {
+  font-weight:       var(--font-weight-semibold);
+  color:             var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ============================================================
+   10. MONTHLY SUMMARY  (#monthly-summary)
+   ============================================================ */
+
+.summary-grid {
+  display:               grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap:                   var(--space-3);
+}
+
+.summary-item {
+  display:        flex;
+  flex-direction: column;
+  gap:            var(--space-1);
+  background:     var(--color-bg);
+  border-radius:  var(--radius-md);
+  padding:        var(--space-3);
+  text-align:     center;
+}
+
+/* Income amount — green */
+#summary-income {
+  color: var(--color-income);
+}
+
+/* Expense amount — default; turns red when over limit */
+#summary-expenses {
+  color: var(--color-text);
+  transition: color var(--transition-base);
+}
+
+/* Over-limit: expense total highlighted red (requirement 7.2) */
+#summary-expenses.over-limit {
+  color: var(--color-over-limit);
+}
+
+/* Monthly balance */
+#summary-balance {
+  color: var(--color-text);
+}
+
+/* Over-limit notice banner */
+.over-limit-notice {
+  margin-block-start: var(--space-4);
+  padding:            var(--space-3) var(--space-4);
+  background:         var(--color-warning-bg);
+  border:             1px solid #fbd38d;
+  border-left:        4px solid var(--color-warning-text);
+  border-radius:      var(--radius-md);
+  font-size:          var(--font-size-sm);
+  font-weight:        var(--font-weight-medium);
+  color:              var(--color-warning-text);
+}
+
+/* Hidden both via attribute (initial HTML) and display:none (JS style toggle) */
+.over-limit-notice[hidden] {
+  display: none;
+}
+
+
+/* ============================================================
+   11. CATEGORY MANAGEMENT  (#category-management)
+   ============================================================ */
+
+.category-list {
+  display:        flex;
+  flex-direction: column;
+  gap:            var(--space-2);
+  margin-block-start: var(--space-4);
+}
+
+/* Each category row — chip / pill style (Task 9.3) */
+.category-list li {
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  gap:             var(--space-3);
+  padding:         var(--space-2) var(--space-3);
+  background:      var(--color-primary-light);
+  border:          1px solid rgba(79, 124, 248, 0.2);
+  border-radius:   var(--radius-full);        /* pill shape */
+  font-size:       var(--font-size-sm);
+  font-weight:     var(--font-weight-medium);
+}
+
+.category-name {
+  flex: 1;
+  color: var(--color-primary-dark);
+}
+
+/* Delete button for category chips.
+   JS event delegation looks for .btn-delete-cat (Task 9.3). */
+.btn-delete-cat,
+.btn-delete-category {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  width:           1.75rem;
+  height:          1.75rem;
+  border-radius:   var(--radius-sm);
+  font-size:       var(--font-size-sm);
+  color:           var(--color-delete);
+  background:      transparent;
+  transition:      background var(--transition-fast),
+                   color var(--transition-fast);
+  flex-shrink:     0;
+}
+
+.btn-delete-cat:hover,
+.btn-delete-category:hover {
+  background: var(--color-negative-bg);
+  color:      var(--color-delete-hover);
+}
+
+/* Guard / info message below category list */
+.guard-message {
+  margin-block-start: var(--space-3);
+  font-size:          var(--font-size-sm);
+  color:              var(--color-warning-text);
+  background:         var(--color-warning-bg);
+  border-left:        3px solid var(--color-warning-text);
+  padding:            var(--space-2) var(--space-3);
+  border-radius:      0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.guard-message[hidden] {
+  display: none;
+}
+
+
+/* ============================================================
+   12. MONTHLY LIMIT  (#monthly-limit)
+   ============================================================ */
+
+.current-limit {
+  margin-block-start: var(--space-4);
+  font-size:          var(--font-size-sm);
+  color:              var(--color-text-secondary);
+}
+
+#current-limit-display {
+  font-weight: var(--font-weight-semibold);
+  color:       var(--color-text);
+}
+
+
+/* ============================================================
+   13. TRANSACTION HISTORY  (#transaction-history)
+   ============================================================ */
+
+.transaction-list {
+  display:        flex;
+  flex-direction: column;
+  gap:            var(--space-2);
+}
+
+/* Individual transaction item (Task 9.3).
+   JS renders a flat <li> with child spans: .tx-amount, .tx-date,
+   .tx-type, .tx-category, .tx-description, .btn-delete-tx.
+   We use flex-wrap so they flow naturally on narrow screens. */
+.transaction-item {
+  display:         flex;
+  flex-wrap:       wrap;
+  align-items:     center;
+  gap:             var(--space-2);
+  padding:         var(--space-3) var(--space-4);
+  background:      var(--color-bg);
+  border:          1px solid var(--color-border);
+  border-radius:   var(--radius-md);
+  font-size:       var(--font-size-sm);
+  transition:      box-shadow var(--transition-fast);
+  position:        relative;
+}
+
+.transaction-item:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+/* Amount — bold, colored by type */
+.tx-amount {
+  font-size:   var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Income amounts — green */
+.transaction-income .tx-amount {
+  color: var(--color-income);
+}
+
+/* Expense amounts — red */
+.transaction-expense .tx-amount {
+  color: var(--color-expense);
+}
+
+/* Date chip */
+.tx-date {
+  font-size:   var(--font-size-xs);
+  color:       var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Type badge — "income" or "expense" pill (Task 9.3).
+   JS renders: class="tx-type tx-type--income" or "tx-type tx-type--expense" */
+.tx-type {
+  display:       inline-block;
+  padding:       var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  font-size:     var(--font-size-xs);
+  font-weight:   var(--font-weight-semibold);
+  text-transform: capitalize;
+  line-height:   1;
+}
+
+.tx-type--income {
+  background: #c6f6d5;
+  color:      #276749;
+}
+
+.tx-type--expense {
+  background: #fed7d7;
+  color:      #9b2c2c;
+}
+
+/* Keep the old class names as aliases so any existing saved markup still works */
+.tx-type-badge.income  { background: #c6f6d5; color: #276749; }
+.tx-type-badge.expense { background: #fed7d7; color: #9b2c2c; }
+.tx-type-badge {
+  display:       inline-block;
+  padding:       var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  font-size:     var(--font-size-xs);
+  font-weight:   var(--font-weight-semibold);
+  text-transform: capitalize;
+  line-height:   1;
+}
+
+/* Category tag (expenses only) — pill (Task 9.3).
+   JS renders: class="tx-category" */
+.tx-category,
+.tx-category-tag {
+  display:       inline-block;
+  padding:       var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  font-size:     var(--font-size-xs);
+  font-weight:   var(--font-weight-medium);
+  background:    var(--color-primary-light);
+  color:         var(--color-primary-dark);
+  white-space:   nowrap;
+}
+
+/* Optional description */
+.tx-description {
+  font-size:     var(--font-size-xs);
+  color:         var(--color-text-secondary);
+  font-style:    italic;
+  overflow:      hidden;
+  white-space:   nowrap;
+  text-overflow: ellipsis;
+  max-width:     12rem;
+}
+
+/* Delete transaction button — right-aligned via auto left margin */
+.btn-delete-tx {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  width:           1.75rem;
+  height:          1.75rem;
+  border-radius:   var(--radius-sm);
+  font-size:       var(--font-size-sm);
+  color:           var(--color-delete);
+  background:      transparent;
+  transition:      background var(--transition-fast),
+                   color var(--transition-fast);
+  margin-inline-start: auto;
+  flex-shrink:     0;
+}
+
+.btn-delete-tx:hover {
+  background: var(--color-negative-bg);
+  color:      var(--color-delete-hover);
+}
+
+
+/* ============================================================
+   14. EMPTY STATES
+   ============================================================ */
+
+.empty-state {
+  text-align:  center;
+  font-size:   var(--font-size-sm);
+  color:       var(--color-text-secondary);
+  padding:     var(--space-6) var(--space-4);
+  font-style:  italic;
+}
+
+.empty-state[hidden] {
+  display: none;
+}
+
+
+/* ============================================================
+   15. UTILITY / ACCESSIBILITY
+   ============================================================ */
+
+/* Visually hidden — for screen-reader-only text */
+.sr-only {
+  position:   absolute;
+  width:      1px;
+  height:     1px;
+  padding:    0;
+  margin:     -1px;
+  overflow:   hidden;
+  clip:       rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border:     0;
+}
+
+/* Focus ring for keyboard navigation */
+:focus-visible {
+  outline:        2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* Smooth color transitions for live regions */
+[aria-live] {
+  transition: color var(--transition-base);
+}
+
+
+/* ============================================================
+   16. RESPONSIVE BREAKPOINTS  (Task 9.2)
+   Mobile-first: base styles above handle 320 px and up.
+   Media queries below layer desktop enhancements on top.
+   ============================================================ */
+
+/* ----------------------------------------------------------
+   BREAKPOINT 1 — ≥ 640 px  (small tablets / large phones)
+   Key change: spending chart + monthly summary sit side-by-side.
+   ---------------------------------------------------------- */
+@media (min-width: 640px) {
+
+  /* Increase side padding so panels don't hug the viewport edges */
+  :root {
+    --container-padding: var(--space-6);  /* 24 px */
+  }
+
+  /* Switch the main content area to a named CSS Grid so we can
+     place the chart and summary panels beside each other while
+     all other panels continue to span the full width. */
+  main {
+    display:               grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "month-nav        month-nav"
+      "add-tx           add-tx"
+      "spending-chart   monthly-summary"
+      "cat-mgmt         cat-mgmt"
+      "monthly-limit    monthly-limit"
+      "tx-history       tx-history";
+    gap:                   var(--space-5);
+  }
+
+  /* Map each panel to its grid area */
+  .month-navigator    { grid-area: month-nav;       }
+  #add-transaction    { grid-area: add-tx;          }
+  #spending-chart     { grid-area: spending-chart;  }
+  #monthly-summary    { grid-area: monthly-summary; }
+  #category-management{ grid-area: cat-mgmt;        }
+  #monthly-limit      { grid-area: monthly-limit;   }
+  #transaction-history{ grid-area: tx-history;      }
+
+  /* Vertically align the chart panel content so the chart is
+     centered against the summary panel height */
+  #spending-chart {
+    display:        flex;
+    flex-direction: column;
+    align-items:    center;
+  }
+
+  #spending-chart h2 {
+    align-self: flex-start;
+  }
+
+  /* Stretch chart legend to full panel width on this breakpoint */
+  .chart-legend {
+    width: 100%;
+  }
+
+  /* Allow the chart canvas to fill the available column width
+     while keeping a sensible maximum */
+  #category-chart {
+    max-width:  280px;
+    max-height: 280px;
+  }
+
+  /* Monthly summary: stack the three values in a column instead
+     of a 3-column row so each stat has more breathing room */
+  .summary-grid {
+    grid-template-columns: 1fr;
+    gap:                   var(--space-4);
+  }
+
+  .summary-item {
+    text-align: left;
+  }
+
+  /* Primary buttons no longer need to be full width */
+  .btn-primary {
+    width: auto;
+    min-width: 10rem;
+  }
+}
+
+
+/* ----------------------------------------------------------
+   BREAKPOINT 2 — ≥ 1024 px  (laptops / desktops)
+   Key changes: wider container, more spacious padding,
+   chart sized appropriately, h1 scales up.
+   ---------------------------------------------------------- */
+@media (min-width: 1024px) {
+
+  :root {
+    --container-padding: var(--space-8);   /* 32 px */
+    --container-max:     1100px;           /* comfortable reading width   */
+  }
+
+  /* More breathing room between panels */
+  main {
+    gap: var(--space-8);  /* 32 px */
+  }
+
+  /* Slightly larger header title */
+  .app-header h1 {
+    font-size: var(--font-size-xl);
+  }
+
+  /* Balance amount: keep prominent sizing on desktop */
+  .balance-amount {
+    font-size: 3rem;   /* 48 px — even more prominent on large screens */
+  }
+
+  /* Panels get extra internal padding */
+  .panel {
+    padding: var(--space-8);
+  }
+
+  /* Chart: give it a fixed display size on desktop */
+  #category-chart {
+    max-width:  300px;
+    max-height: 300px;
+  }
+
+  /* Summary grid: restore 3-column side-by-side layout now that
+     there is enough horizontal space in the summary panel half */
+  .summary-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .summary-item {
+    text-align: center;
+  }
+
+  /* Month navigator: match increased panel padding rhythm */
+  .month-navigator {
+    padding-block: var(--space-4);
+  }
+
+  /* Transaction items get slightly more padding */
+  .transaction-item {
+    padding: var(--space-4) var(--space-5);
+  }
+}
+
+
+/* ----------------------------------------------------------
+   BREAKPOINT 3 — ≥ 1920 px  (large / ultrawide monitors)
+   The container is already centered via margin-inline: auto.
+   This breakpoint only caps the max-width so content never
+   becomes uncomfortably wide, ensuring usability up to 1920 px.
+   ---------------------------------------------------------- */
+@media (min-width: 1920px) {
+
+  :root {
+    --container-max:     1200px;   /* hard cap — same as the default   */
+    --container-padding: var(--space-10);  /* 40 px generous side padding */
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Set up project structure and static HTML shell": [
+      {
+        "executionId": "16968669-01e7-46e3-a850-5b01d7fce827",
+        "chatSessionId": "sess_05908312-2161-4162-8da8-66e774ebb62f",
+        "timestamp": 1795708161237
+      },
+      {
+        "executionId": "16968669-01e7-46e3-a850-5b01d7fce827",
+        "chatSessionId": "sess_05908312-2161-4162-8da8-66e774ebb62f",
+        "timestamp": 1795708552479
+      }
+    ],
+    "2.1 Add CONFIG constants to `js/app.js`": [
+      {
+        "executionId": "b27ae9d5-71d7-48ef-8d74-764cf1e42d56",
+        "chatSessionId": "sess_93fc16ff-0a32-4312-9296-aefb2991494b",
+        "timestamp": 1795708593202
+      },
+      {
+        "executionId": "b27ae9d5-71d7-48ef-8d74-764cf1e42d56",
+        "chatSessionId": "sess_93fc16ff-0a32-4312-9296-aefb2991494b",
+        "timestamp": 1795708653521
+      }
+    ],
+    "2.2 Implement `DataStore` module in `js/app.js`": [
+      {
+        "executionId": "b27ae9d5-71d7-48ef-8d74-764cf1e42d56",
+        "chatSessionId": "sess_93fc16ff-0a32-4312-9296-aefb2991494b",
+        "timestamp": 1795708656961
+      },
+      {
+        "executionId": "b27ae9d5-71d7-48ef-8d74-764cf1e42d56",
+        "chatSessionId": "sess_93fc16ff-0a32-4312-9296-aefb2991494b",
+        "timestamp": 1795708693453
+      }
+    ],
+    "2. Implement the CONFIG section and DataStore module": [
+      {
+        "executionId": "b27ae9d5-71d7-48ef-8d74-764cf1e42d56",
+        "chatSessionId": "sess_93fc16ff-0a32-4312-9296-aefb2991494b",
+        "timestamp": 1795708693585
+      }
+    ],
+    "3. Implement the Validators module": [
+      {
+        "executionId": "a7434259-387e-4e5a-adcb-c42ef7cfecda",
+        "chatSessionId": "sess_f069afbc-7ee6-4ce0-9fd0-1ad95cb8877e",
+        "timestamp": 1795708735270
+      },
+      {
+        "executionId": "a7434259-387e-4e5a-adcb-c42ef7cfecda",
+        "chatSessionId": "sess_f069afbc-7ee6-4ce0-9fd0-1ad95cb8877e",
+        "timestamp": 1795708899505
+      }
+    ],
+    "3.1 Implement `Validators.transaction(formData)` in `js/app.js`": [
+      {
+        "executionId": "a7434259-387e-4e5a-adcb-c42ef7cfecda",
+        "chatSessionId": "sess_f069afbc-7ee6-4ce0-9fd0-1ad95cb8877e",
+        "timestamp": 1795708741417
+      },
+      {
+        "executionId": "a7434259-387e-4e5a-adcb-c42ef7cfecda",
+        "chatSessionId": "sess_f069afbc-7ee6-4ce0-9fd0-1ad95cb8877e",
+        "timestamp": 1795708898384
+      }
+    ],
+    "3.2 Implement `Validators.category(name, existing[])` in `js/app.js`": [
+      {
+        "executionId": "a7434259-387e-4e5a-adcb-c42ef7cfecda",
+        "chatSessionId": "sess_f069afbc-7ee6-4ce0-9fd0-1ad95cb8877e",
+        "timestamp": 1795708741708
+      },
+      {
+        "executionId": "a7434259-387e-4e5a-adcb-c42ef7cfecda",
+        "chatSessionId": "sess_f069afbc-7ee6-4ce0-9fd0-1ad95cb8877e",
+        "timestamp": 1795708899163
+      }
+    ],
+    "3.3 Implement `Validators.monthlyLimit(value)` in `js/app.js`": [
+      {
+        "executionId": "a7434259-387e-4e5a-adcb-c42ef7cfecda",
+        "chatSessionId": "sess_f069afbc-7ee6-4ce0-9fd0-1ad95cb8877e",
+        "timestamp": 1795708741890
+      },
+      {
+        "executionId": "a7434259-387e-4e5a-adcb-c42ef7cfecda",
+        "chatSessionId": "sess_f069afbc-7ee6-4ce0-9fd0-1ad95cb8877e",
+        "timestamp": 1795708899343
+      }
+    ],
+    "4. Checkpoint — Ensure all tests pass": [
+      {
+        "executionId": "5d8da0f6-7978-41e7-ab41-fa53c916327f",
+        "chatSessionId": "sess_25ef5d7f-0623-44b3-8d6c-a49297d35b1d",
+        "timestamp": 1795708925664
+      }
+    ],
+    "5. Implement computed value helpers and the Render module": [
+      {
+        "executionId": "8eb6faa3-a287-4d16-b390-64c584aa18b9",
+        "chatSessionId": "sess_801be720-6205-488c-a2c7-75ef4e21c0a5",
+        "timestamp": 1795709001436
+      },
+      {
+        "executionId": "8eb6faa3-a287-4d16-b390-64c584aa18b9",
+        "chatSessionId": "sess_801be720-6205-488c-a2c7-75ef4e21c0a5",
+        "timestamp": 1795709175212
+      }
+    ],
+    "5.5 Implement `Render` module in `js/app.js`": [
+      {
+        "executionId": "403786d8-534c-443c-b9e6-c14e3d8d00e1",
+        "chatSessionId": "sess_e14c01d8-3fed-4687-934b-243bdc7888c9",
+        "timestamp": 1795709202779
+      },
+      {
+        "executionId": "403786d8-534c-443c-b9e6-c14e3d8d00e1",
+        "chatSessionId": "sess_e14c01d8-3fed-4687-934b-243bdc7888c9",
+        "timestamp": 1795709284908
+      }
+    ],
+    "6. Implement the Chart module": [
+      {
+        "executionId": "03691e6f-7fd1-4494-966b-f19403e14d94",
+        "chatSessionId": "sess_5c1f7f53-ff7b-4121-ab2f-cf2988a54285",
+        "timestamp": 1795709361509
+      },
+      {
+        "executionId": "03691e6f-7fd1-4494-966b-f19403e14d94",
+        "chatSessionId": "sess_5c1f7f53-ff7b-4121-ab2f-cf2988a54285",
+        "timestamp": 1795709489708
+      }
+    ],
+    "6.1 Implement `Chart.render(canvasEl, segments)` in `js/app.js`": [
+      {
+        "executionId": "15293880-1106-469a-899b-f9a0c54d4b22",
+        "chatSessionId": "sess_eec0651b-6495-41a3-8115-f13cce2e222f",
+        "timestamp": 1795709515318
+      },
+      {
+        "executionId": "15293880-1106-469a-899b-f9a0c54d4b22",
+        "chatSessionId": "sess_eec0651b-6495-41a3-8115-f13cce2e222f",
+        "timestamp": 1795709620755
+      }
+    ],
+    "5.1 Implement computed value helpers in `js/app.js`": [
+      {
+        "executionId": "d90722cf-c12a-415a-958d-29e08cd8ea47",
+        "chatSessionId": "sess_9803622d-7b5a-4c0f-80d5-70fe292597bb",
+        "timestamp": 1795709637098
+      },
+      {
+        "executionId": "d90722cf-c12a-415a-958d-29e08cd8ea47",
+        "chatSessionId": "sess_9803622d-7b5a-4c0f-80d5-70fe292597bb",
+        "timestamp": 1795709677570
+      }
+    ],
+    "6.2 Implement `Render.categoryChart(transactions, monthKey)` in `js/app.js`": [
+      {
+        "executionId": "6ed41e37-ea1e-442d-90ef-f749f86b59c5",
+        "chatSessionId": "sess_055a63aa-ca9a-42f6-8988-38e609cdc693",
+        "timestamp": 1795709693762
+      },
+      {
+        "executionId": "6ed41e37-ea1e-442d-90ef-f749f86b59c5",
+        "chatSessionId": "sess_055a63aa-ca9a-42f6-8988-38e609cdc693",
+        "timestamp": 1795709791381
+      }
+    ],
+    "7.1 Implement all event handlers in `js/app.js`": [
+      {
+        "executionId": "2ad701a1-19c8-4ede-aa06-5d5e36a5eb61",
+        "chatSessionId": "sess_8083594b-540d-4821-b1df-7649813e5854",
+        "timestamp": 1795709829755
+      },
+      {
+        "executionId": "2ad701a1-19c8-4ede-aa06-5d5e36a5eb61",
+        "chatSessionId": "sess_8083594b-540d-4821-b1df-7649813e5854",
+        "timestamp": 1795709995660
+      }
+    ],
+    "7.4 Implement `Boot.init()` in `js/app.js`": [
+      {
+        "executionId": "2ad701a1-19c8-4ede-aa06-5d5e36a5eb61",
+        "chatSessionId": "sess_8083594b-540d-4821-b1df-7649813e5854",
+        "timestamp": 1795710001482
+      },
+      {
+        "executionId": "2ad701a1-19c8-4ede-aa06-5d5e36a5eb61",
+        "chatSessionId": "sess_8083594b-540d-4821-b1df-7649813e5854",
+        "timestamp": 1795710098417
+      }
+    ],
+    "7. Implement the Handlers module and Boot": [
+      {
+        "executionId": "2ad701a1-19c8-4ede-aa06-5d5e36a5eb61",
+        "chatSessionId": "sess_8083594b-540d-4821-b1df-7649813e5854",
+        "timestamp": 1795710098622
+      }
+    ],
+    "9.1 Write base and mobile-first styles in `css/style.css`": [
+      {
+        "executionId": "1c83ee87-4a71-4be2-b36a-52dac6561814",
+        "chatSessionId": "sess_c6f906ac-ee82-47ec-bf96-56f56d0e3129",
+        "timestamp": 1795710130400
+      },
+      {
+        "executionId": "1c83ee87-4a71-4be2-b36a-52dac6561814",
+        "chatSessionId": "sess_c6f906ac-ee82-47ec-bf96-56f56d0e3129",
+        "timestamp": 1795710257876
+      }
+    ],
+    "9.2 Add responsive breakpoints and desktop layout": [
+      {
+        "executionId": "9cdded92-4782-4c13-9f85-5fc63b029b63",
+        "chatSessionId": "sess_2b110ec0-372c-4966-b098-28d49584533d",
+        "timestamp": 1795710281094
+      },
+      {
+        "executionId": "9cdded92-4782-4c13-9f85-5fc63b029b63",
+        "chatSessionId": "sess_2b110ec0-372c-4966-b098-28d49584533d",
+        "timestamp": 1795710386825
+      }
+    ],
+    "9.3 Style all UI components": [
+      {
+        "executionId": "f375c403-4a11-469b-a6ae-bfef8d6c5f1d",
+        "chatSessionId": "sess_24280f11-1f45-4f2a-9872-bcce2b57f767",
+        "timestamp": 1795710402397
+      }
+    ]
+  }
+}

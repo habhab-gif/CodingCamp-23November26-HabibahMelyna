@@ -1,0 +1,134 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense &amp; Budget Visualizer</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+
+    <header class="app-header">
+      <h1>Expense &amp; Budget Visualizer</h1>
+      <div class="balance-display" aria-live="polite">
+        <span class="balance-label">Total Balance</span>
+        <span id="balance-amount" class="balance-amount">0.00</span>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- Month Navigator -->
+      <nav class="month-navigator" aria-label="Month navigation">
+        <button id="prev-month" type="button" class="month-nav-btn" aria-label="Previous month">&#8592;</button>
+        <span id="month-label" class="month-label"></span>
+        <button id="next-month" type="button" class="month-nav-btn" aria-label="Next month">&#8594;</button>
+      </nav>
+
+      <!-- Add Transaction Form -->
+      <section id="add-transaction" class="panel">
+        <h2>Add Transaction</h2>
+        <form id="transaction-form" novalidate>
+          <div class="form-row">
+            <label for="tx-amount">Amount</label>
+            <input type="number" id="tx-amount" name="amount" step="0.01" min="0.01" placeholder="0.00" />
+            <p class="error-message" id="tx-amount-error" hidden></p>
+          </div>
+          <div class="form-row">
+            <label for="tx-date">Date</label>
+            <input type="date" id="tx-date" name="date" />
+            <p class="error-message" id="tx-date-error" hidden></p>
+          </div>
+          <div class="form-row">
+            <label for="tx-type">Type</label>
+            <select id="tx-type" name="type">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+          <div class="form-row" id="tx-category-row">
+            <label for="tx-category">Category</label>
+            <select id="tx-category" name="category"></select>
+            <p class="error-message" id="tx-category-error" hidden></p>
+          </div>
+          <div class="form-row">
+            <label for="tx-description">Description (optional)</label>
+            <input type="text" id="tx-description" name="description" maxlength="100" placeholder="Optional note" />
+          </div>
+          <button type="submit" id="tx-submit" class="btn-primary">Add Transaction</button>
+        </form>
+      </section>
+
+      <!-- Spending Chart -->
+      <section id="spending-chart" class="panel">
+        <h2>Spending by Category</h2>
+        <div id="chart-wrapper" class="chart-wrapper">
+          <canvas id="category-chart" width="320" height="320" role="img" aria-label="Spending by category chart"></canvas>
+        </div>
+        <p id="chart-empty-state" class="empty-state" hidden>No expense data for this month.</p>
+        <ul id="chart-legend" class="chart-legend"></ul>
+      </section>
+
+      <!-- Monthly Summary -->
+      <section id="monthly-summary" class="panel">
+        <h2>Monthly Summary</h2>
+        <dl class="summary-grid">
+          <div class="summary-item">
+            <dt>Income</dt>
+            <dd id="summary-income">0.00</dd>
+          </div>
+          <div class="summary-item">
+            <dt>Expenses</dt>
+            <dd id="summary-expenses">0.00</dd>
+          </div>
+          <div class="summary-item">
+            <dt>Balance</dt>
+            <dd id="summary-balance">0.00</dd>
+          </div>
+        </dl>
+        <p id="over-limit-notice" class="over-limit-notice" hidden>You are over your monthly spending limit.</p>
+      </section>
+
+      <!-- Category Management -->
+      <section id="category-management" class="panel">
+        <h2>Categories</h2>
+        <form id="category-form" novalidate>
+          <div class="form-row">
+            <label for="new-category-name">New Category</label>
+            <input type="text" id="new-category-name" name="name" maxlength="30" placeholder="Category name" />
+            <p class="error-message" id="category-error" hidden></p>
+          </div>
+          <button type="submit" class="btn-primary">Add Category</button>
+        </form>
+        <ul id="category-list" class="category-list"></ul>
+        <p id="category-guard-message" class="guard-message" hidden></p>
+      </section>
+
+      <!-- Monthly Limit -->
+      <section id="monthly-limit" class="panel">
+        <h2>Monthly Spending Limit</h2>
+        <form id="limit-form" novalidate>
+          <div class="form-row">
+            <label for="limit-input">Limit Amount</label>
+            <input type="number" id="limit-input" name="limit" step="0.01" min="0.01" placeholder="Not set" />
+            <p class="error-message" id="limit-error" hidden></p>
+          </div>
+          <button type="submit" class="btn-primary">Set Limit</button>
+        </form>
+        <p class="current-limit">Current limit: <span id="current-limit-display">Not set</span></p>
+      </section>
+
+      <!-- Transaction History -->
+      <section id="transaction-history" class="panel">
+        <h2>Transactions</h2>
+        <ul id="transaction-list" class="transaction-list" aria-live="polite"></ul>
+        <p id="transactions-empty-state" class="empty-state" hidden>No transactions yet. Add one above.</p>
+      </section>
+
+    </main>
+
+  </div>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
