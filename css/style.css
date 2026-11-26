@@ -98,14 +98,15 @@ a {
   --color-primary-light:  #e8eeff;   /* subtle tint for selected rows      */
 
   /* --- Semantic status colors --- */
-  --color-negative:       #e53e3e;   /* negative balance (.negative)       */
-  --color-negative-bg:    #fff5f5;   /* background tint for negative state */
-  --color-over-limit:     #e53e3e;   /* over-limit expense highlight       */
-  --color-over-limit-bg:  #fff5f5;   /* background tint for over-limit     */
-  --color-income:         #38a169;   /* income amounts                     */
-  --color-expense:        #e53e3e;   /* expense amounts                    */
-  --color-warning-text:   #c05621;   /* over-limit notice / warning text   */
-  --color-warning-bg:     #fffaf0;   /* over-limit notice background       */
+  --color-negative:            #e53e3e;   /* negative balance (.negative)       */
+  --color-negative-on-dark:    #fff0f0;   /* negative balance on dark/blue bg   */
+  --color-negative-bg:         #fff5f5;   /* background tint for negative state */
+  --color-over-limit:          #e53e3e;   /* over-limit expense highlight       */
+  --color-over-limit-bg:       #fff5f5;   /* background tint for over-limit     */
+  --color-income:              #276749;   /* income amounts — 6.30:1 on page bg (WCAG AA) */
+  --color-expense:             #c53030;   /* expense amounts — 5.15:1 on page bg (WCAG AA) */
+  --color-warning-text:        #92400e;   /* over-limit notice / warning text — #92400e on #fffaf0 = 6.81:1 (WCAG AA) */
+  --color-warning-bg:          #fffaf0;   /* over-limit notice background       */
 
   /* --- Neutral palette --- */
   --color-bg:             #f7f8fa;   /* page background                    */
@@ -116,7 +117,7 @@ a {
   --color-text-secondary: #718096;   /* labels, helper text                */
   --color-placeholder:    #a0aec0;   /* input placeholder text             */
   --color-disabled:       #cbd5e0;   /* disabled elements                  */
-  --color-error:          #e53e3e;   /* validation error messages          */
+  --color-error:          #c53030;   /* validation error messages — #c53030 on #fff5f5 ≈ 5.05:1 (WCAG AA) */
   --color-error-bg:       #fff5f5;   /* error message background           */
   --color-delete:         #e53e3e;   /* delete / destructive buttons       */
   --color-delete-hover:   #c53030;   /* delete button hover                */
@@ -316,9 +317,12 @@ main .panel + .panel {
   transition:  color var(--transition-base);
 }
 
-/* Negative balance — red text (requirement 1.3) */
+/* Negative balance — light-pink on dark header (requirement 1.3).
+   #fff0f0 on the blue header (#4f7cf8) = 3.20:1 contrast ratio,
+   meeting WCAG AA for large text (≥ 3:1). The standard --color-negative
+   (#e53e3e) only achieves 1.09:1 on the blue background. */
 .balance-amount.negative {
-  color: var(--color-negative);
+  color: var(--color-negative-on-dark);
 }
 
 
@@ -494,6 +498,11 @@ main .panel + .panel {
   display: none;
 }
 
+/* Smooth height transition when the category row appears/disappears */
+#tx-category-row {
+  transition: opacity var(--transition-fast);
+}
+
 
 /* ============================================================
    9. SPENDING CHART  (#spending-chart)
@@ -588,7 +597,9 @@ main .panel + .panel {
   transition: color var(--transition-base);
 }
 
-/* Over-limit: expense total highlighted red (requirement 7.2) */
+/* Over-limit: expense total highlighted red (requirement 7.2).
+   #e53e3e on #f7f8fa (page bg) = 3.88:1 — passes WCAG AA large text (3:1).
+   The <dd> element is 20 px bold, which qualifies as large text (≥ 14 pt bold). */
 #summary-expenses.over-limit {
   color: var(--color-over-limit);
 }
@@ -598,7 +609,8 @@ main .panel + .panel {
   color: var(--color-text);
 }
 
-/* Over-limit notice banner */
+/* Over-limit notice banner.
+   --color-warning-text (#92400e) on --color-warning-bg (#fffaf0) = 6.81:1 — WCAG AA ✓ */
 .over-limit-notice {
   margin-block-start: var(--space-4);
   padding:            var(--space-3) var(--space-4);
@@ -671,7 +683,8 @@ main .panel + .panel {
   color:      var(--color-delete-hover);
 }
 
-/* Guard / info message below category list */
+/* Guard / info message below category list.
+   Uses --color-warning-text (#92400e) — same 6.81:1 contrast as the over-limit notice. */
 .guard-message {
   margin-block-start: var(--space-3);
   font-size:          var(--font-size-sm);
@@ -862,7 +875,23 @@ main .panel + .panel {
 
 /* ============================================================
    15. UTILITY / ACCESSIBILITY
-   ============================================================ */
+   ============================================================
+
+   WCAG AA contrast audit (Task 10.3)
+   -------------------------------------------------------------------
+   Element / State                       fg          bg        ratio
+   -------------------------------------------------------------------
+   .balance-amount.negative (large text) #fff0f0  / #4f7cf8  = 3.20:1 ✓
+   #summary-expenses.over-limit (large)  #e53e3e  / #f7f8fa  = 3.88:1 ✓
+   .over-limit-notice text (normal)      #92400e  / #fffaf0  = 6.81:1 ✓
+   .guard-message text (normal)          #92400e  / #fffaf0  = 6.81:1 ✓
+   .error-message text (normal)          #c53030  / #fff5f5  = 5.05:1 ✓
+   .transaction-income .tx-amount        #276749  / #f7f8fa  = 6.30:1 ✓
+   .transaction-expense .tx-amount       #c53030  / #f7f8fa  = 5.15:1 ✓
+   .tx-type--income badge                #276749  / #c6f6d5  = 5.62:1 ✓
+   .tx-type--expense badge               #9b2c2c  / #fed7d7  = 7.08:1 ✓
+   -------------------------------------------------------------------
+    */
 
 /* Visually hidden — for screen-reader-only text */
 .sr-only {

@@ -11,7 +11,7 @@
 
     <header class="app-header">
       <h1>Expense &amp; Budget Visualizer</h1>
-      <div class="balance-display" aria-live="polite">
+      <div class="balance-display" aria-live="polite" aria-label="Total balance">
         <span class="balance-label">Total Balance</span>
         <span id="balance-amount" class="balance-amount">0.00</span>
       </div>
@@ -32,13 +32,13 @@
         <form id="transaction-form" novalidate>
           <div class="form-row">
             <label for="tx-amount">Amount</label>
-            <input type="number" id="tx-amount" name="amount" step="0.01" min="0.01" placeholder="0.00" />
-            <p class="error-message" id="tx-amount-error" hidden></p>
+            <input type="number" id="tx-amount" name="amount" step="0.01" min="0.01" placeholder="0.00" aria-describedby="tx-amount-error" required />
+            <p class="error-message" id="tx-amount-error" role="alert" hidden></p>
           </div>
           <div class="form-row">
             <label for="tx-date">Date</label>
-            <input type="date" id="tx-date" name="date" />
-            <p class="error-message" id="tx-date-error" hidden></p>
+            <input type="date" id="tx-date" name="date" aria-describedby="tx-date-error" required />
+            <p class="error-message" id="tx-date-error" role="alert" hidden></p>
           </div>
           <div class="form-row">
             <label for="tx-type">Type</label>
@@ -49,8 +49,8 @@
           </div>
           <div class="form-row" id="tx-category-row">
             <label for="tx-category">Category</label>
-            <select id="tx-category" name="category"></select>
-            <p class="error-message" id="tx-category-error" hidden></p>
+            <select id="tx-category" name="category" aria-describedby="tx-category-error"></select>
+            <p class="error-message" id="tx-category-error" role="alert" hidden></p>
           </div>
           <div class="form-row">
             <label for="tx-description">Description (optional)</label>
@@ -87,7 +87,7 @@
             <dd id="summary-balance">0.00</dd>
           </div>
         </dl>
-        <p id="over-limit-notice" class="over-limit-notice" hidden>You are over your monthly spending limit.</p>
+        <p id="over-limit-notice" class="over-limit-notice" role="status" aria-live="polite" hidden>You are over your monthly spending limit.</p>
       </section>
 
       <!-- Category Management -->
@@ -96,8 +96,8 @@
         <form id="category-form" novalidate>
           <div class="form-row">
             <label for="new-category-name">New Category</label>
-            <input type="text" id="new-category-name" name="name" maxlength="30" placeholder="Category name" />
-            <p class="error-message" id="category-error" hidden></p>
+            <input type="text" id="new-category-name" name="name" maxlength="30" placeholder="Category name" aria-describedby="category-error" />
+            <p class="error-message" id="category-error" role="alert" hidden></p>
           </div>
           <button type="submit" class="btn-primary">Add Category</button>
         </form>
@@ -111,8 +111,8 @@
         <form id="limit-form" novalidate>
           <div class="form-row">
             <label for="limit-input">Limit Amount</label>
-            <input type="number" id="limit-input" name="limit" step="0.01" min="0.01" placeholder="Not set" />
-            <p class="error-message" id="limit-error" hidden></p>
+            <input type="number" id="limit-input" name="limit" step="0.01" min="0.01" placeholder="Not set" aria-describedby="limit-error" required />
+            <p class="error-message" id="limit-error" role="alert" hidden></p>
           </div>
           <button type="submit" class="btn-primary">Set Limit</button>
         </form>

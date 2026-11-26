@@ -194,7 +194,7 @@ Implement a fully client-side, mobile-first Expense & Budget Visualizer using HT
 - [ ] 8. Checkpoint — Ensure all tests pass
   - Ensure all tests pass. Ask the user if any questions arise before continuing.
 
-- [ ] 9. Implement CSS styling and responsive layout
+- [x] 9. Implement CSS styling and responsive layout
   - [x] 9.1 Write base and mobile-first styles in `css/style.css`
     - CSS reset/normalize, base typography, color variables (including `.negative` red and `.over-limit` red)
     - Mobile-first single-column layout (min-width 320px): header, month-nav, form, chart, summary, category panel, transaction list stacked vertically
@@ -206,7 +206,7 @@ Implement a fully client-side, mobile-first Expense & Budget Visualizer using HT
     - Ensure layout remains usable up to 1920px
     - _Requirements: 10.1_
 
-  - [-] 9.3 Style all UI components
+  - [~] 9.3 Style all UI components
     - Balance display: large prominent number, red when `.negative`
     - Month navigator: left/right arrow buttons, centered month label
     - Add-transaction form: labeled inputs, type toggle showing/hiding category select, submit button, inline `.error-message` styling
@@ -217,8 +217,8 @@ Implement a fully client-side, mobile-first Expense & Budget Visualizer using HT
     - Monthly limit: input field and set button, current limit display
     - _Requirements: 1.3, 2.4, 3.5, 4.3, 7.2, 7.3, 10.1_
 
-- [ ] 10. Integration wiring and final polish
-  - [~] 10.1 Verify full data flow end-to-end in `js/app.js`
+- [x] 10. Integration wiring and final polish
+  - [x] 10.1 Verify full data flow end-to-end in `js/app.js`
     - Confirm that adding a transaction updates balance, transaction list, chart, and summary within 100ms (use `performance.now()` assertions in integration test)
     - Confirm that deleting a transaction does the same
     - Confirm that adding/deleting a category updates the category select immediately
@@ -232,13 +232,13 @@ Implement a fully client-side, mobile-first Expense & Budget Visualizer using HT
     - Full add category → use in transaction → attempt delete category (guard message appears, category not deleted)
     - _Requirements: 5.4, 8.1, 8.2, 8.3_
 
-  - [~] 10.3 Final accessibility and cross-browser checks
+  - [x] 10.3 Final accessibility and cross-browser checks
     - Add `aria-label` attributes to icon-only buttons (delete, prev/next month)
     - Ensure form inputs have associated `<label>` elements
     - Verify color contrast for `.negative` and `.over-limit` states meets WCAG AA
     - _Requirements: 9.3, 10.1_
 
-- [ ] 11. Final checkpoint — Ensure all tests pass
+- [-] 11. Final checkpoint — Ensure all tests pass
   - Ensure all tests pass. Ask the user if any questions arise.
 
 ## Notes

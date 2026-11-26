@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<!--
+  Integration Test: Full Data Flow End-to-End
+  Task 10.1 — expense-budget-visualizer spec
+  Requirements: 1.2, 4.2, 10.3
+
+  Open this file directly in a browser (file:// or via a local HTTP server).
+  All tests run automatically on page load and results are shown below.
+
+  What is verified:
+    T1 – Adding a transaction updates balance, transaction list, chart, and
+         summary within 100ms (performance.now() assertion).
+    T2 – Deleting a transaction does the same within 100ms.
+    T3 – Adding a category updates the category <select> immediately
+         (within 100ms).
+    T4 – Deleting a category updates the category <select> immediately
+         (within 100ms).
+    T5 – Setting a monthly limit immediately updates the summary and
+         over-limit indicator within 100ms.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Integration Tests — Expense &amp; Budget Visualizer</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+    h1   { font-size: 1.3rem; }
+    .suite  { margin: 1rem 0; border: 1px solid #ddd; border-radius: 6px; overflow: hidden; }
+    .suite-header { background: #f5f5f5; padding: .5rem .75rem; font-weight: bold; font-size: .9rem; }
+    .result { padding: .35rem .75rem; font-size: .88rem; border-top: 1px solid #eee; }
+    .pass   { color: #1a7f37; }
+    .fail   { color: #cf222e; }
+    .info   { color: #555; }
+    #summary { margin-top: 1.5rem; padding: .75rem 1rem; border-radius: 6px; font-weight: bold; }
+    #summary.all-pass { background: #dafbe1; color: #1a7f37; }
+    #summary.some-fail { background: #ffebe9; color: #cf222e; }
+
+    /* ── Hidden fixture DOM ───────────────────────────────────────────── */
+    #fixture { display: none; }
+  </style>
+</head>
+<body>
+
+<h1>Integration Tests — Full Data Flow End-to-End</h1>
+<p class="info">Tests run automatically. All results appear below.</p>
+
+<div id="results"></div>
+<div id="summary"></div>
+
+<!--
+  Fixture DOM ─────────────────────────────────────────────────────────────
+  Mirrors the IDs/classes in index.html so app.js Render functions work.
+  Hidden from view but fully present in the document.
+-->
+<div id="fixture" aria-hidden="true">
+  <span id="balance-amount">0.00</span>
+
+  <ul id="transaction-list"></ul>
+  <p  id="transactions-empty-state" hidden></p>
+
+  <canvas id="category-chart" width="320" height="320"></canvas>
+  <p  id="chart-empty-state" hidden></p>
+  <ul id="chart-legend"></ul>
+
+  <dl>
+    <dd id="summary-income">0.00</dd>
+    <dd id="summary-expenses">0.00</dd>
+    <dd id="summary-balance">0.00</dd>
+  </dl>
+  <p id="over-limit-notice" hidden></p>
+
+  <form id="transaction-form" novalidate>
+    <select id="tx-type"><option value="expense">Expense</option><option value="income">Income</option></select>
+    <input  id="tx-amount" type="number" />
+    <input  id="tx-date"   type="date"   />
+    <div    id="tx-category-row">
+      <select id="tx-category"></select>
+    </div>
+    <input  id="tx-description" type="text" />
+    <p id="tx-amount-error"   class="error-message" hidden></p>
+    <p id="tx-date-error"     class="error-message" hidden></p>
+    <p id="tx-category-error" class="error-message" hidden></p>
+  </form>
+
+  <form id="category-form" novalidate>
+    <input id="new-category-name" type="text" />
+    <p id="category-error" class="error-message" hidden></p>
+  </form>
+  <ul id="category-list"></ul>
+  <p  id="category-guard-message" class="guard-message" hidden></p>
+
+  <form id="limit-form" novalidate>
+    <input id="limit-input" type="number" />
+    <p id="limit-error" class="error-message" hidden></p>
+  </form>
+  <span id="current-limit-display">Not set</span>
+
+  <button id="prev-month"></button>
+  <span   id="month-label"></span>
+  <button id="next-month"></button>
+</div>
+
+<!--
+  Load app.js — it registers a DOMContentLoaded listener that runs Boot.init.
+  After that listener fires the full module-level state is available.
+-->
+<script src="app.js" defer></script>
+
+<script>
+/* ── Test harness ─────────────────────────────────────────────────────── */
+
+const MAX_MS = 100; // Requirement 10.3: all UI updates within 100 ms
+
+let totalPass = 0;
+let totalFail = 0;
+
+/** Create a named test suite block in the results panel. */
+function suite(name) {
+  const div = document.createElement('div');
+  div.className = 'suite';
+  const header = document.createElement('div');
+  header.className = 'suite-header';
+  header.textContent = name;
+  div.appendChild(header);
+  document.getElementById('results').appendChild(div);
+  return {
+    assert(description, actual, expected, extraInfo) {
+      const ok = actual === expected;
+      ok ? totalPass++ : totalFail++;
+      const p = document.createElement('div');
+      p.className = `result ${ok ? 'pass' : 'fail'}`;
+      p.textContent = `${ok ? '✔' : '✘'} ${description}${extraInfo ? ` — ${extraInfo}` : ''}`;
+      if (!ok) {
+        p.textContent += ` (expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)})`;
+      }
+      div.appendChild(p);
+    },
+    timingAssert(description, ms) {
+      const ok = ms <= MAX_MS;
+      ok ? totalPass++ : totalFail++;
+      const p = document.createElement('div');
+      p.className = `result ${ok ? 'pass' : 'fail'}`;
+      p.textContent = `${ok ? '✔' : '✘'} ${description} — ${ms.toFixed(2)} ms (limit: ${MAX_MS} ms)`;
+      div.appendChild(p);
+    },
+    info(msg) {
+      const p = document.createElement('div');
+      p.className = 'result info';
+      p.textContent = `ℹ ${msg}`;
+      div.appendChild(p);
+    }
+  };
+}
+
+function showSummary() {
+  const el = document.getElementById('summary');
+  el.className = totalFail === 0 ? 'all-pass' : 'some-fail';
+  el.textContent = totalFail === 0
+    ? `All ${totalPass} tests passed.`
+    : `${totalFail} test(s) failed out of ${totalPass + totalFail}.`;
+}
+
+/* ── Helpers ──────────────────────────────────────────────────────────── */
+
+/**
+ * Isolate localStorage for the duration of the test suite so we do not
+ * pollute or be polluted by real app data.  Uses a unique prefix per run.
+ */
+function isolateStorage() {
+  const PREFIX = `_test_${Date.now()}_`;
+  const KEYS = ['ebv_transactions', 'ebv_categories', 'ebv_monthly_limit', 'ebv_initialized'];
+  // Stash any real values
+  const stash = {};
+  KEYS.forEach(k => { stash[k] = localStorage.getItem(k); localStorage.removeItem(k); });
+  return function restore() {
+    KEYS.forEach(k => {
+      if (stash[k] === null) { localStorage.removeItem(k); }
+      else { localStorage.setItem(k, stash[k]); }
+    });
+  };
+}
+
+/**
+ * Reset AppState (exposed via DataStore) and re-seed with known data so
+ * each test starts from a clean slate.
+ */
+function resetApp(opts = {}) {
+  // Wipe localStorage keys the app uses
+  ['ebv_transactions','ebv_categories','ebv_monthly_limit','ebv_initialized'].forEach(k =>
+    localStorage.removeItem(k)
+  );
+
+  // Seed custom initial state if provided
+  if (opts.transactions) {
+    localStorage.setItem('ebv_transactions', JSON.stringify(opts.transactions));
+  }
+  if (opts.categories) {
+    localStorage.setItem('ebv_categories', JSON.stringify(opts.categories));
+  }
+  if (opts.monthlyLimit !== undefined) {
+    localStorage.setItem('ebv_monthly_limit', JSON.stringify(opts.monthlyLimit));
+  }
+  if (opts.initialized !== undefined) {
+    localStorage.setItem('ebv_initialized', JSON.stringify(opts.initialized));
+  }
+
+  // Reload app state from localStorage
+  DataStore.load();
+
+  // Sync the module-level activeMonth to the current month
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  // activeMonth is module-scoped in app.js; we cannot reassign it directly,
+  // but Render.all will use whatever the current value is after Boot.init ran.
+  // We therefore call Render.all ourselves with the correct month.
+  _activeMonth = `${yyyy}-${mm}`;
+  Render.all(DataStore.getState(), _activeMonth);
+}
+
+// We need a reference to the module-level activeMonth.  Since app.js does not
+// export it, we capture the value after boot and keep our own copy in sync.
+let _activeMonth;
+
+/* ── Wait for DOMContentLoaded / Boot.init to finish ─────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  // Boot.init has run and activeMonth was set to the current month.
+  const today = new Date();
+  _activeMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+
+  const restoreStorage = isolateStorage();
+
+  try {
+    runAllTests();
+  } finally {
+    restoreStorage();
+    showSummary();
+  }
+});
+
+/* ── Test suites ──────────────────────────────────────────────────────── */
+
+function runAllTests() {
+  testAddTransactionDataFlow();
+  testDeleteTransactionDataFlow();
+  testAddCategoryDataFlow();
+  testDeleteCategoryDataFlow();
+  testSetMonthlyLimitDataFlow();
+}
+
+/* ------------------------------------------------------------------ */
+/* T1 — Adding a transaction updates all UI regions within 100 ms      */
+/* Requirements: 1.2, 4.2, 10.3                                        */
+/* ------------------------------------------------------------------ */
+function testAddTransactionDataFlow() {
+  const s = suite('T1 — Add transaction: balance, list, chart, summary update within 100 ms');
+
+  // Start clean
+  resetApp({
+    categories: ['Food', 'Transport'],
+    initialized: true,
+    transactions: []
+  });
+
+  const today = new Date();
+  const dateStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-15`;
+
+  const tx = {
+    id: 'test-tx-001',
+    type: 'expense',
+    amount: 50.00,
+    date: dateStr,
+    category: 'Food',
+    description: null
+  };
+
+  // ── Measure the entire data-flow pipeline ──
+  const t0 = performance.now();
+
+  // Mutate state (mirrors what handleAddTransaction does)
+  const state = DataStore.getState();
+  DataStore.setState({ transactions: state.transactions.concat([tx]) });
+
+  // Re-render all dependent regions (same calls handleAddTransaction makes)
+  Render.balance(computeBalance(DataStore.getState().transactions));
+  Render.transactionList(
+    DataStore.getState().transactions.filter(t => monthKey(t.date) === _activeMonth)
+  );
+  Render.monthlySummary(DataStore.getState().transactions, _activeMonth, DataStore.getState().monthlyLimit);
+  Render.categoryChart(DataStore.getState().transactions, _activeMonth);
+
+  const elapsed = performance.now() - t0;
+
+  // ── Timing assertion ──
+  s.timingAssert('Full add-transaction pipeline completes within 100 ms', elapsed);
+
+  // ── Correctness: balance updated ──
+  const balanceEl = document.getElementById('balance-amount');
+  s.assert('Balance element text reflects new expense (−50.00 → "−50.00")',
+    balanceEl ? balanceEl.textContent : null, '-50.00');
+
+  // ── Correctness: transaction list updated ──
+  const listEl = document.getElementById('transaction-list');
+  s.assert('Transaction list contains exactly 1 item after add',
+    listEl ? listEl.children.length : -1, 1);
+
+  // ── Correctness: summary expenses updated ──
+  const expEl = document.getElementById('summary-expenses');
+  s.assert('Summary expenses reflect 50.00',
+    expEl ? expEl.textContent : null, '50.00');
+
+  // ── Correctness: chart legend has one entry ──
+  const legendEl = document.getElementById('chart-legend');
+  s.assert('Chart legend has 1 category entry after adding an expense',
+    legendEl ? legendEl.children.length : -1, 1);
+
+  // ── Correctness: empty-state hidden ──
+  const emptyState = document.getElementById('transactions-empty-state');
+  s.assert('Transactions empty-state is hidden after adding a transaction',
+    emptyState ? emptyState.hidden : null, true);
+}
+
+/* ------------------------------------------------------------------ */
+/* T2 — Deleting a transaction updates all UI regions within 100 ms   */
+/* Requirements: 1.2, 4.2, 10.3                                        */
+/* ------------------------------------------------------------------ */
+function testDeleteTransactionDataFlow() {
+  const s = suite('T2 — Delete transaction: balance, list, chart, summary update within 100 ms');
+
+  const today = new Date();
+  const dateStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-15`;
+
+  const existing = [
+    { id: 'del-tx-001', type: 'expense', amount: 30.00, date: dateStr, category: 'Transport', description: null },
+    { id: 'del-tx-002', type: 'income',  amount: 100.0, date: dateStr, category: null, description: null }
+  ];
+
+  resetApp({ categories: ['Food','Transport'], initialized: true, transactions: existing });
+
+  const idToDelete = 'del-tx-001';
+
+  // ── Measure delete pipeline ──
+  const t0 = performance.now();
+
+  const state = DataStore.getState();
+  const remaining = state.transactions.filter(tx => tx.id !== idToDelete);
+  DataStore.setState({ transactions: remaining });
+
+  Render.balance(computeBalance(DataStore.getState().transactions));
+  Render.transactionList(
+    DataStore.getState().transactions.filter(t => monthKey(t.date) === _activeMonth)
+  );
+  Render.monthlySummary(DataStore.getState().transactions, _activeMonth, DataStore.getState().monthlyLimit);
+  Render.categoryChart(DataStore.getState().transactions, _activeMonth);
+
+  const elapsed = performance.now() - t0;
+
+  s.timingAssert('Full delete-transaction pipeline completes within 100 ms', elapsed);
+
+  // balance = 100 (income) − 0 (no expenses left) = 100.00
+  const balanceEl = document.getElementById('balance-amount');
+  s.assert('Balance element updated after delete (100.00 income only)',
+    balanceEl ? balanceEl.textContent : null, '100.00');
+
+  const listEl = document.getElementById('transaction-list');
+  s.assert('Transaction list shows 1 item after deleting 1 of 2',
+    listEl ? listEl.children.length : -1, 1);
+
+  const expEl = document.getElementById('summary-expenses');
+  s.assert('Summary expenses = 0.00 after expense deleted',
+    expEl ? expEl.textContent : null, '0.00');
+
+  // Chart should show empty-state since no expenses remain
+  const chartEmpty = document.getElementById('chart-empty-state');
+  s.assert('Chart empty-state shown after last expense deleted',
+    chartEmpty ? chartEmpty.hidden : null, false);
+}
+
+/* ------------------------------------------------------------------ */
+/* T3 — Adding a category updates the <select> immediately (<100 ms)  */
+/* Requirements: 5.5, 10.3                                             */
+/* ------------------------------------------------------------------ */
+function testAddCategoryDataFlow() {
+  const s = suite('T3 — Add category: category <select> updates within 100 ms');
+
+  resetApp({ categories: ['Food'], initialized: true, transactions: [] });
+
+  const newCat = 'HealthCare';
+
+  // Measure
+  const t0 = performance.now();
+
+  const state = DataStore.getState();
+  DataStore.setState({ categories: state.categories.concat([newCat]) });
+  Render.categorySelect(DataStore.getState().categories);
+  Render.categoryList(DataStore.getState().categories);
+
+  const elapsed = performance.now() - t0;
+
+  s.timingAssert('Add-category pipeline (setState + Render.categorySelect) completes within 100 ms', elapsed);
+
+  const selectEl = document.getElementById('tx-category');
+  // Options: placeholder + Food + HealthCare = 3 options
+  s.assert('Category <select> contains 3 options (placeholder + 2 categories)',
+    selectEl ? selectEl.options.length : -1, 3);
+
+  // Confirm the new category appears as an option
+  const optionValues = selectEl ? Array.from(selectEl.options).map(o => o.value) : [];
+  s.assert('New category "HealthCare" is present in <select>',
+    optionValues.includes(newCat), true);
+
+  // Confirm category list chip is rendered
+  const listEl = document.getElementById('category-list');
+  s.assert('Category list renders 2 chips after add',
+    listEl ? listEl.children.length : -1, 2);
+}
+
+/* ------------------------------------------------------------------ */
+/* T4 — Deleting a category updates the <select> immediately (<100 ms)*/
+/* Requirements: 5.3, 5.5, 10.3                                        */
+/* ------------------------------------------------------------------ */
+function testDeleteCategoryDataFlow() {
+  const s = suite('T4 — Delete category: category <select> updates within 100 ms');
+
+  resetApp({ categories: ['Food', 'Transport', 'Bills'], initialized: true, transactions: [] });
+
+  const catToDelete = 'Transport';
+
+  // Measure
+  const t0 = performance.now();
+
+  const state = DataStore.getState();
+  const remaining = state.categories.filter(c => c !== catToDelete);
+  DataStore.setState({ categories: remaining });
+  Render.categorySelect(remaining);
+  Render.categoryList(remaining);
+
+  const elapsed = performance.now() - t0;
+
+  s.timingAssert('Delete-category pipeline (setState + Render.categorySelect) completes within 100 ms', elapsed);
+
+  const selectEl = document.getElementById('tx-category');
+  // Options: placeholder + Food + Bills = 3 options
+  s.assert('Category <select> has 3 options (placeholder + 2 remaining categories)',
+    selectEl ? selectEl.options.length : -1, 3);
+
+  const optionValues = selectEl ? Array.from(selectEl.options).map(o => o.value) : [];
+  s.assert('Deleted category "Transport" is gone from <select>',
+    optionValues.includes(catToDelete), false);
+  s.assert('"Food" still present in <select>',
+    optionValues.includes('Food'), true);
+  s.assert('"Bills" still present in <select>',
+    optionValues.includes('Bills'), true);
+
+  const listEl = document.getElementById('category-list');
+  s.assert('Category list renders 2 chips after deletion',
+    listEl ? listEl.children.length : -1, 2);
+}
+
+/* ------------------------------------------------------------------ */
+/* T5 — Setting monthly limit updates summary + over-limit indicator  */
+/*      within 100 ms                                                  */
+/* Requirements: 7.1, 7.2, 7.3, 10.3                                  */
+/* ------------------------------------------------------------------ */
+function testSetMonthlyLimitDataFlow() {
+  const s = suite('T5 — Set monthly limit: summary and over-limit indicator update within 100 ms');
+
+  const today = new Date();
+  const dateStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-10`;
+
+  // Start with expenses that EXCEED the limit we are about to set
+  const transactions = [
+    { id: 'lim-tx-001', type: 'expense', amount: 200.00, date: dateStr, category: 'Food', description: null }
+  ];
+
+  resetApp({ categories: ['Food'], initialized: true, transactions, monthlyLimit: null });
+
+  const newLimit = 150.00; // expenses (200) will exceed this limit
+
+  // Measure
+  const t0 = performance.now();
+
+  DataStore.setState({ monthlyLimit: newLimit });
+  Render.monthlySummary(DataStore.getState().transactions, _activeMonth, newLimit);
+
+  const elapsed = performance.now() - t0;
+
+  s.timingAssert('Set-monthly-limit pipeline (setState + Render.monthlySummary) completes within 100 ms', elapsed);
+
+  // Over-limit notice should now be visible
+  const notice = document.getElementById('over-limit-notice');
+  s.assert('Over-limit notice is shown when expenses (200) exceed limit (150)',
+    notice ? notice.style.display !== 'none' : false, true);
+
+  // Summary expenses element should have .over-limit class
+  const expEl = document.getElementById('summary-expenses');
+  s.assert('Summary expenses element has .over-limit class',
+    expEl ? expEl.classList.contains('over-limit') : false, true);
+
+  // Now set a limit that is NOT exceeded (above expenses)
+  const t1 = performance.now();
+
+  const higherLimit = 300.00;
+  DataStore.setState({ monthlyLimit: higherLimit });
+  Render.monthlySummary(DataStore.getState().transactions, _activeMonth, higherLimit);
+
+  const elapsed2 = performance.now() - t1;
+
+  s.timingAssert('Updating limit to above-expense value also completes within 100 ms', elapsed2);
+
+  s.assert('Over-limit notice hidden when expenses (200) are within limit (300)',
+    notice ? notice.style.display === 'none' : null, true);
+
+  s.assert('Summary expenses element loses .over-limit class',
+    expEl ? expEl.classList.contains('over-limit') : true, false);
+}
+</script>
+</body>
+</html>

@@ -149,7 +149,7 @@ const Validators = {
     }
 
     return { valid: true, error: null };
-  }
+  },
 
   // Validates a monthly spending limit value (Requirement 7.1).
   // - value {string | number} The candidate limit entered by the user.
@@ -438,6 +438,33 @@ const Render = {
     }
   },
 
+  // Renders category chips in #category-list with delete buttons
+  // (Requirements 5.1, 5.3, 9.3).
+  categoryList(categories) {
+    const list = document.getElementById('category-list');
+    if (!list) return;
+    list.innerHTML = '';
+
+    for (const cat of categories) {
+      const li = document.createElement('li');
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'category-name';
+      nameSpan.textContent = cat;
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.className = 'btn-delete-cat';
+      deleteBtn.dataset.name = cat;
+      deleteBtn.setAttribute('aria-label', `Delete category ${cat}`);
+      deleteBtn.textContent = '✕';
+
+      li.appendChild(nameSpan);
+      li.appendChild(deleteBtn);
+      list.appendChild(li);
+    }
+  },
+
   // Updates the month navigator label and disables prev/next buttons at
   // the data boundaries (Requirements 6.2, 6.3).
   monthNavigator(mk, minMonth, maxMonth) {
@@ -594,6 +621,7 @@ const Render = {
       state.transactions.filter(tx => monthKey(tx.date) === activeMonth)
     );
     Render.categorySelect(state.categories);
+    Render.categoryList(state.categories);
     Render.monthNavigator(activeMonth, minMonth, maxMonth);
     Render.monthlySummary(state.transactions, activeMonth, state.monthlyLimit);
     // Update the spending chart and legend (Requirement 4.2).
@@ -803,6 +831,9 @@ const Handlers = {
     form.reset();
     // reset() clears the select back to its placeholder, which is the
     // expected state for a fresh expense entry.
+    // Re-sync the category row visibility after reset (type reverts to "expense").
+    const txCategoryRowEl = document.getElementById('tx-category-row');
+    if (txCategoryRowEl) txCategoryRowEl.hidden = false;
   },
 
   // Delete-transaction button (Requirement 2.3).
@@ -855,6 +886,7 @@ const Handlers = {
     });
 
     Render.categorySelect(currentState().categories);
+    Render.categoryList(currentState().categories);
     form.reset();
   },
 
@@ -878,6 +910,7 @@ const Handlers = {
     const remaining = state.categories.filter((cat) => cat !== name);
     DataStore.setState({ categories: remaining });
     Render.categorySelect(remaining);
+    Render.categoryList(remaining);
   },
 
   // Set-monthly-limit form submit (Requirements 7.1, 7.2, 7.3).
@@ -972,6 +1005,20 @@ const Boot = {
     const transactionForm = document.getElementById('transaction-form');
     if (transactionForm) {
       transactionForm.addEventListener('submit', Handlers.handleAddTransaction);
+    }
+
+    // Toggle category row visibility when transaction type changes (Task 9.3).
+    // The category row is only relevant for expenses (Requirement 3.3, 3.4).
+    const txTypeSelect = document.getElementById('tx-type');
+    const txCategoryRow = document.getElementById('tx-category-row');
+    function updateCategoryRowVisibility() {
+      if (!txTypeSelect || !txCategoryRow) return;
+      txCategoryRow.hidden = txTypeSelect.value === 'income';
+    }
+    if (txTypeSelect) {
+      txTypeSelect.addEventListener('change', updateCategoryRowVisibility);
+      // Set initial state to match the default select value.
+      updateCategoryRowVisibility();
     }
 
     // Add-category form submit.
