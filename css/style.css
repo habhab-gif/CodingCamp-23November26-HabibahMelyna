@@ -572,7 +572,7 @@ main .panel + .panel {
 
 .summary-grid {
   display:               grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr;    /* mobile: stacked — prevents overflow on narrow screens */
   gap:                   var(--space-3);
 }
 
@@ -583,7 +583,9 @@ main .panel + .panel {
   background:     var(--color-bg);
   border-radius:  var(--radius-md);
   padding:        var(--space-3);
-  text-align:     center;
+  text-align:     left;
+  min-width:      0;              /* prevent grid blowout */
+  overflow-wrap:  break-word;     /* long numbers wrap, never push layout */
 }
 
 /* Income amount — green */
